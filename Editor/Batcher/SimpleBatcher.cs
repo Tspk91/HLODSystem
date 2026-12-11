@@ -267,7 +267,7 @@ namespace Unity.HLODSystem
                 Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (mat != null)
                 {
-                    material = new WorkingMaterial(Allocator.Invalid, mat.GetInstanceID(), mat.name);
+                    material = new WorkingMaterial(Allocator.Invalid, mat.GetEntityId(), mat.name);
                 }
             }
 

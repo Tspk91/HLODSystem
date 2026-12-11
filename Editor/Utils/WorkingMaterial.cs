@@ -32,7 +32,7 @@ namespace Unity.HLODSystem.Utils
         {
             get { return m_buffer.Guid; }
         }
-        public int InstanceID
+        public EntityId InstanceID
         {
             get { return m_buffer.InstanceID; }
         }
@@ -51,7 +51,7 @@ namespace Unity.HLODSystem.Utils
         {
             m_buffer = WorkingMaterialBufferManager.Instance.Get(allocator, mat);
         }
-        public WorkingMaterial(Allocator allocator, int materialId, string name) 
+        public WorkingMaterial(Allocator allocator, EntityId materialId, string name)
         {
             m_buffer = WorkingMaterialBufferManager.Instance.Create(allocator, materialId, name);
         }
@@ -139,7 +139,7 @@ namespace Unity.HLODSystem.Utils
             }
             else
             {
-                guid = guid + material.GetInstanceID();
+                guid = guid + material.GetEntityId();
             }
             
             
@@ -155,7 +155,7 @@ namespace Unity.HLODSystem.Utils
             return buffer;
         }
 
-        public WorkingMaterialBuffer Create(Allocator allocator, int materialId, string name)
+        public WorkingMaterialBuffer Create(Allocator allocator, EntityId materialId, string name)
         {
             WorkingMaterialBuffer buffer = new WorkingMaterialBuffer(allocator, materialId, name);
             buffer.AddRef();
@@ -178,7 +178,7 @@ namespace Unity.HLODSystem.Utils
         private Allocator m_allocator;
         private string m_name;
         private string m_guid;
-        private int m_instanceID;
+        private EntityId m_instanceID;
         private DisposableDictionary<string, WorkingTexture> m_textures;
         private Dictionary<string, Color> m_colors;
 
@@ -188,7 +188,7 @@ namespace Unity.HLODSystem.Utils
             set => m_name = value;
         }
         public string Guid => m_guid;
-        public int InstanceID => m_instanceID;
+        public EntityId InstanceID => m_instanceID;
 
         public string Identifier
         {
@@ -202,7 +202,7 @@ namespace Unity.HLODSystem.Utils
         private WorkingMaterialBuffer(Allocator allocator)
         {
             m_allocator = allocator;
-            m_instanceID = 0;
+            m_instanceID = EntityId.None;
             m_textures = new DisposableDictionary<string, WorkingTexture>();
             m_colors = new Dictionary<string, Color>();
             m_guid = System.Guid.NewGuid().ToString("N");
@@ -210,11 +210,11 @@ namespace Unity.HLODSystem.Utils
         public WorkingMaterialBuffer(Allocator allocator, Material mat) : this(allocator)
         {
             m_name = mat.name;
-            m_instanceID = mat.GetInstanceID();
+            m_instanceID = mat.GetEntityId();
             m_textures.Dispose();
             m_textures = new DisposableDictionary<string, WorkingTexture>();
             m_colors = new Dictionary<string, Color>();
-            string path = AssetDatabase.GetAssetPath(mat.GetInstanceID());
+            string path = AssetDatabase.GetAssetPath(mat);
             m_guid = AssetDatabase.AssetPathToGUID(path);
             if (string.IsNullOrEmpty(m_guid))
             {
@@ -245,7 +245,7 @@ namespace Unity.HLODSystem.Utils
                 }
             }
         }
-        public WorkingMaterialBuffer(Allocator allocator, int materialId, string name) : this(allocator)
+        public WorkingMaterialBuffer(Allocator allocator, EntityId materialId, string name) : this(allocator)
         {
             m_name = name;
             m_instanceID = materialId;
@@ -336,7 +336,7 @@ namespace Unity.HLODSystem.Utils
         
         public Material ToMaterial()
         {
-            Material mat = EditorUtility.InstanceIDToObject(m_instanceID) as Material;
+            Material mat = EditorUtility.EntityIdToObject(m_instanceID) as Material;
             
             if (mat == null)
             {

@@ -301,11 +301,11 @@ namespace Unity.HLODSystem
         private DisposableList<Layer> m_layers;
 
         private Material m_terrainMaterial;
-        private int m_terrainMaterialInstanceId;
+        private EntityId m_terrainMaterialInstanceId;
         private string m_terrainMaterialName;
 
         private Material m_terrainMaterialLow;
-        private int m_terrainMaterialLowInstanceId;
+        private EntityId m_terrainMaterialLowInstanceId;
         private string m_terrainMaterialLowName;
 
         private TerrainHLODCreator(TerrainHLOD hlod)
@@ -416,7 +416,7 @@ namespace Unity.HLODSystem
 
         private WorkingMaterial CreateBakedMaterial(string name, Bounds bounds, bool useHighMaterial)
         {
-            int matInstanceID = useHighMaterial ? m_terrainMaterialInstanceId : m_terrainMaterialLowInstanceId;
+            EntityId matInstanceID = useHighMaterial ? m_terrainMaterialInstanceId : m_terrainMaterialLowInstanceId;
             string matName = useHighMaterial ? m_terrainMaterialName : m_terrainMaterialLowName;
 
             WorkingMaterial material = new WorkingMaterial(Allocator.Persistent, matInstanceID, matName);
@@ -1073,7 +1073,7 @@ namespace Unity.HLODSystem
                     if (m_terrainMaterial == null)
                         m_terrainMaterial = new Material(Shader.Find("Lightweight Render Pipeline/Lit-Terrain-HLOD-High"));
 
-                    m_terrainMaterialInstanceId = m_terrainMaterial.GetInstanceID();
+                    m_terrainMaterialInstanceId = m_terrainMaterial.GetEntityId();
                     m_terrainMaterialName = m_terrainMaterial.name;
 
                     materialPath = AssetDatabase.GUIDToAssetPath(m_hlod.MaterialLowGUID);
@@ -1081,7 +1081,7 @@ namespace Unity.HLODSystem
                     if (m_terrainMaterialLow == null)
                         m_terrainMaterialLow = new Material(Shader.Find("Lightweight Render Pipeline/Lit-Terrain-HLOD-Low"));
 
-                    m_terrainMaterialLowInstanceId = m_terrainMaterialLow.GetInstanceID();
+                    m_terrainMaterialLowInstanceId = m_terrainMaterialLow.GetEntityId();
                     m_terrainMaterialLowName = m_terrainMaterialLow.name;
 
                     using (m_alphamaps = new DisposableList<WorkingTexture>())
