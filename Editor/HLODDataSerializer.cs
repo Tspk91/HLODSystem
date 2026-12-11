@@ -1,6 +1,9 @@
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 
+// .hlod files are BinaryFormatter data; switching formats would break existing ones.
+#pragma warning disable UAC0023
+
 namespace Unity.HLODSystem
 {
     public static class HLODDataSerializer
